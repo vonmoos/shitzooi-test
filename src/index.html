@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shitzooi live klaslokaal</title>
+<meta name="claude:search" content="Prototype van een live klaslokaal voor het lesprogramma Shitzooi Piekeren. De docent maakt een klas met een code, leerlingen doen mee op hun eigen apparaat en volgen de dia's live. Interactieve keuzefilms verschijnen vanzelf op ieders scherm en de docent ziet wie klaar is. Werkt als een soort Kahoot of Nearpod voor mentorlessen, in zwart met roze en blauw.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#000;--ink:#fff;--mut:#a8a8b4;--card:#111116;--line:#2b2b35;--pk:#ff3fcf;--cy:#18c5f6;--ok:#38e08c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:10px 20px;background:#22222b;font-weight:600}
+button:hover{background:#30303b}
+button:focus-visible,input:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+button.pri{background:var(--pk);color:#fff;box-shadow:0 0 22px rgba(255,63,207,.45)}
+button.pri:hover{background:#ff62d8}
+button.cy{background:var(--cy);color:#00131b}
+button:disabled{opacity:.4;cursor:default}
+input{font:inherit;font-size:18px;color:var(--ink);background:#15151b;border:2px solid var(--line);border-radius:14px;padding:12px 16px;width:100%}
+h1,h2,h3{line-height:1.05;margin:0}
+.pill{display:inline-block;width:max-content;max-width:100%;justify-self:start;align-self:flex-start;border-radius:999px;padding:.25em .9em;font-weight:800;font-size:13px;background:var(--pk);color:#fff;box-shadow:0 0 16px rgba(255,63,207,.6)}
+.pill.cy{background:var(--cy);color:#00131b;box-shadow:0 0 16px rgba(24,197,246,.6)}
+.pill.ol{background:none;border:1.5px solid #fff;box-shadow:0 0 14px rgba(255,63,207,.5);font-weight:600}
+.mut{color:var(--mut)}
+.note{font-size:13px;color:var(--mut)}
+.logo{height:26px;display:block}
+
+/* home */
+.home{min-height:100dvh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.home .pic{background:url(cover.jpg) center/cover;min-height:45vh;position:relative}
+.home .pic::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 60%,#000)}
+.home .txt{padding:clamp(24px,5vw,64px);display:flex;flex-direction:column;justify-content:center;gap:22px;max-width:620px}
+.home h1{font-size:clamp(36px,5vw,52px);font-weight:900}
+.home .logo{height:44px}
+.choice{display:grid;gap:12px}
+.choice button{text-align:left;border-radius:18px;padding:18px 22px;display:block}
+.choice button b{display:block;font-size:20px}
+.choice button span{font-weight:400;opacity:.85}
+@media(max-width:760px){.home{grid-template-columns:1fr}.home .pic{min-height:38vh}.home .pic::after{background:linear-gradient(180deg,transparent 60%,#000)}}
+
+/* forms */
+.panel{max-width:440px;margin:0 auto;padding:40px 20px;display:grid;gap:16px}
+.panel label{font-weight:600;display:grid;gap:6px}
+#code{text-transform:uppercase;letter-spacing:.3em;font-weight:900;font-size:28px;text-align:center}
+.err{color:#ff8a8a;min-height:1.5em}
+
+/* teacher */
+.t{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr)}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line)}
+.bar .sp{flex:1}
+.bar button{min-height:40px;padding:8px 16px;font-size:14px}
+.codebox{font-size:14px;color:var(--mut)}
+.codebox b{color:#fff;font-size:20px;letter-spacing:.15em;margin-left:4px}
+.st{font-size:13px;display:inline-flex;align-items:center;gap:6px;color:var(--mut)}
+.st::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c,#777)}
+.tm{display:grid;grid-template-columns:minmax(0,1fr) 300px;min-height:0}
+.left{display:grid;grid-template-rows:minmax(0,1fr) auto;padding:16px;gap:12px;min-height:0}
+.sw{display:grid;place-items:center;min-height:0}
+.stage{width:min(100%,calc((100dvh - 170px)*16/9));aspect-ratio:16/9;container-type:inline-size;position:relative;overflow:hidden;background:#000;border-radius:14px;border:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.nav #pos{color:var(--mut);font-size:14px;min-width:150px;text-align:center}
+aside{border-left:1px solid var(--line);overflow:auto;padding:16px}
+aside h3{font-size:16px;margin-bottom:10px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;padding:9px 0;border-bottom:1px solid #1c1c24;font-size:14px}
+.row .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .ch{font-size:12px;color:var(--mut)}
+.row .bar2{grid-column:1/-1}
+.bar2{height:6px;border-radius:9px;background:#24242d;overflow:hidden}
+.bar2 i{display:block;height:100%;background:var(--cy);border-radius:9px;transition:width .5s}
+.bar2 i.d{background:var(--ok)}
+.tag{font-size:12px;font-weight:700}
+.tag.ok{color:var(--ok)}
+.tag.bz{color:var(--cy)}
+.t.pres .bar,.t.pres aside{display:none}
+.t.pres{grid-template-rows:minmax(0,1fr)}
+.t.pres .tm{grid-template-columns:1fr}
+.t.pres .stage{width:min(100%,calc((100dvh - 80px)*16/9));border:0}
+@media(max-width:900px){.t{height:auto;min-height:100dvh}.tm{grid-template-columns:1fr}aside{border-left:0;border-top:1px solid var(--line)}.stage{width:100%}}
+
+/* slide internals, sized to the stage */
+.sl{position:absolute;inset:0;padding:4cqw 5cqw;display:flex;flex-direction:column;justify-content:safe center;gap:1.6cqw;font-size:1.8cqw}
+.ghost{position:absolute;left:-1cqw;top:50%;transform:translateY(-50%);font-weight:900;font-size:26cqw;letter-spacing:-.04em;color:rgba(255,255,255,.045);white-space:nowrap;pointer-events:none;line-height:1}
+.sl>:not(.ghost){position:relative;flex:none}
+.sl .pill{font-size:1.5cqw;align-self:flex-start}
+.sl h2{font-size:4.2cqw;font-weight:900}
+.sl h3{font-size:2.6cqw;font-weight:800}
+.sl p{margin:0}
+.sl .big{font-size:2.4cqw}
+.sl .sm{font-size:1.4cqw;color:var(--mut)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4cqw;align-items:center}
+.codebig{font-size:8cqw;font-weight:900;letter-spacing:.12em;line-height:1;color:#fff;text-shadow:0 0 3cqw rgba(255,63,207,.6)}
+.qr{background:#fff;border-radius:1.5cqw;padding:1.4cqw;width:22cqw;aspect-ratio:1;justify-self:end}
+.qr svg{width:100%;height:100%;display:block}
+.steps{display:grid;gap:.6cqw;margin:0;padding:0;list-style:none}
+.steps li{display:flex;gap:1.2cqw;align-items:baseline}
+.steps li b{color:var(--cy)}
+.chips{display:flex;flex-wrap:wrap;gap:.8cqw}
+.chips span{border:1.5px solid #fff;border-radius:99px;padding:.4cqw 1.4cqw;font-size:1.5cqw;box-shadow:0 0 1.2cqw rgba(255,63,207,.45)}
+.cover{padding:0}
+.cover .img{position:absolute;inset:0;background:url(cover.jpg) center/cover}
+.cover .ov{position:absolute;inset:auto 0 0 0;padding:4cqw 5cqw;background:linear-gradient(transparent,#000);display:flex;align-items:flex-end;justify-content:space-between}
+.cover .logo{height:6cqw}
+.prog{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:4cqw;align-items:center}
+.prog dl{margin:0;display:grid;gap:2cqw}
+.prog dt{font-size:2.4cqw;font-weight:800}
+.prog dd{margin:0;font-size:1.5cqw;color:var(--mut)}
+.prog .les{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2cqw;align-items:start}
+.player{aspect-ratio:16/9;width:52cqw;align-self:center;border-radius:1.6cqw;background:radial-gradient(circle at 30% 30%,#3a1236,#08080c 70%);border:1px solid #333;position:relative;display:grid;place-items:center;overflow:hidden}
+.player .lbl{text-align:center;display:grid;gap:1cqw;justify-items:center;padding:3cqw}
+.playbtn{width:8cqw;height:8cqw;border-radius:50%;background:var(--pk);display:grid;place-items:center;box-shadow:0 0 3cqw rgba(255,63,207,.7);padding:0;min-height:0}
+.playbtn::after{content:"";border-left:2.6cqw solid #fff;border-top:1.6cqw solid transparent;border-bottom:1.6cqw solid transparent;margin-left:.8cqw}
+.player .pb{position:absolute;left:0;right:0;bottom:0;height:.7cqw;background:#222}
+.player .pb i{display:block;height:100%;background:var(--pk);width:0;animation:grow var(--d) linear forwards;animation-delay:var(--o)}
+@keyframes grow{to{width:100%}}
+.count{display:flex;align-items:baseline;gap:1.4cqw}
+.count b{font-size:6cqw;font-weight:900;line-height:1;color:var(--cy)}
+.count.all b{color:var(--ok)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(16cqw,1fr));gap:1cqw}
+.card{background:#111118;border:1px solid #2a2a35;border-radius:1.2cqw;padding:1cqw 1.3cqw;display:grid;gap:.4cqw;font-size:1.4cqw}
+.card .bar2{height:.6cqw}
+.card.d{border-color:var(--ok)}
+.banner{background:var(--ok);color:#00170b;font-weight:800;border-radius:99px;padding:1cqw 2.4cqw;align-self:flex-start;font-size:2cqw}
+.center{align-items:center;text-align:center}
+.center .pill{align-self:center}
+.qs{display:flex;flex-wrap:wrap;gap:1.2cqw;justify-content:center}
+.qs span{border:1.5px solid #fff;border-radius:99px;padding:.7cqw 1.8cqw;font-size:1.5cqw;box-shadow:0 0 1.4cqw rgba(255,63,207,.45)}
+.talkq span{font-size:1.2cqw;padding:.5cqw 1.3cqw}
+.res{display:grid;gap:1.1cqw}
+.res h4{margin:0 0 .4cqw;font-size:1.35cqw}
+.br{display:grid;grid-template-columns:13cqw minmax(0,1fr) 2.4cqw;gap:1cqw;align-items:center;font-size:1.25cqw;line-height:1.5}
+.br .bar2{height:1cqw}
+.br .bar2 i{background:var(--pk)}
+
+/* student */
+.s{min-height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr)}
+.s .bar{justify-content:space-between}
+.sv{padding:24px 20px 40px;display:grid;align-content:center;justify-items:center;text-align:center;gap:18px;max-width:640px;margin:0 auto;width:100%;position:relative}
+.sv h2{font-size:clamp(28px,7vw,40px);font-weight:900}
+.sv .big{font-size:19px}
+.wait .logo{height:52px}
+.eye{width:88px;height:88px;border-radius:50%;border:3px solid var(--cy);display:grid;place-items:center;box-shadow:0 0 30px rgba(24,197,246,.5)}
+.eye::after{content:"";width:30px;height:30px;border-radius:50%;background:var(--cy);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(.7);opacity:.6}}
+.pick{display:grid;gap:14px;width:100%}
+.pick button{border-radius:20px;padding:22px;text-align:left;display:grid;gap:4px;border:2px solid var(--c)}
+.pick button b{font-size:26px;color:var(--c)}
+.film{width:100%;display:grid;gap:14px}
+.frame{aspect-ratio:16/10;width:100%;border-radius:18px;position:relative;overflow:hidden;display:grid;place-items:center;padding:22px;background:radial-gradient(circle at 25% 20%,var(--g),#07070b 72%);border:1px solid #2c2c36}
+.frame .top{position:absolute;top:12px;left:16px;right:16px;display:flex;justify-content:space-between;font-size:13px;color:#ddd}
+.frame p{font-size:clamp(17px,4.6vw,22px);font-weight:600;margin:0;max-width:30ch;animation:fade .8s}
+.frame .pb{position:absolute;left:0;right:0;bottom:0;height:6px;background:rgba(255,255,255,.15)}
+.frame .pb i{display:block;height:100%;width:0;background:#fff;animation:grow var(--d) linear forwards;animation-delay:var(--o)}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+.ask{display:grid;gap:12px}
+.ask h3{font-size:clamp(20px,5.4vw,26px)}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.yn button{min-height:64px;font-size:22px;font-weight:900;border-radius:18px}
+.done{width:96px;height:96px;border-radius:50%;background:var(--ok);display:grid;place-items:center;box-shadow:0 0 34px rgba(56,224,140,.5)}
+.done::after{content:"";width:34px;height:18px;border-left:7px solid #00170b;border-bottom:7px solid #00170b;transform:rotate(-45deg) translate(3px,-4px)}
+.qz{width:100%;text-align:left;display:grid;gap:22px}
+.qz fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}
+.qz legend{font-weight:800;font-size:18px;margin-bottom:8px}
+.opt{display:flex;align-items:center;gap:12px;border:2px solid var(--line);border-radius:14px;padding:10px 14px;min-height:48px;cursor:pointer}
+.opt:has(input:checked){border-color:var(--pk);background:rgba(255,63,207,.1)}
+.opt input{width:20px;height:20px;accent-color:var(--pk)}
+.list{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.list span{border:1.5px solid #fff;border-radius:99px;padding:6px 14px;font-size:15px}
+body:has(.t) .demo{display:none}
+.demo{position:fixed;bottom:0;left:0;right:0;font-size:12px;color:#777;text-align:center;padding:4px;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><div class="panel"><p>Laden…</p></div></div>
+<div class="demo">Prototype · tijdelijke voorbeeldfilms</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" async></script>
+<script>
+{
+const ART_URL='https://claude.ai/artifact/FbLdgZf3frXF3PbBzu9Qgn';
+const appUrl=()=>self.claude?ART_URL:(/^https?:/.test(location.protocol)?location.origin+location.pathname:'');
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const PLAY=7000,RES=4500;
+const SB={url:'',key:''};
+
+/* Placeholder story content: written from the lesson brief's themes, not the real film scripts */
+const FILMS={
+ noa:{name:'Noa',c:'#ff3fcf',g:'#5a1550',tag:'Stress, piekeren en prestatiedruk',
+  1:[
+   ['Het is de avond voor Noa\'s eerste toets op de nieuwe school. Ze ligt in bed en kan niet slapen. Wat als ze het verpest?','Moet Noa opstaan om alles nog een keer door te lezen?','Noa leert door tot één uur \'s nachts. De volgende ochtend is ze doodmoe.','Noa blijft liggen, maar de gedachten blijven malen. Ze slaapt pas heel laat.'],
+   ['In de klas krijgt Noa buikpijn als de toets wordt uitgedeeld.','Moet Noa naar de wc gaan om even weg te zijn?','Op de wc voelt het even beter. Maar ze mist tien minuten van de toets.','Ze blijft zitten en maakt de toets, met trillende handen.'],
+   ['Noa haalt een 6,2. Thuis vraagt papa Rob hoe het ging.','Moet Noa zeggen dat het prima ging?','Rob is gerustgesteld. Noa voelt zich alleen met haar zorgen.','Noa vertelt over de buikpijn. Rob schrikt en blijft er de hele avond over doorvragen.'],
+   ['De toetsweek komt eraan. Noa\'s vriendinnen gaan zaterdag naar de stad.','Moet Noa afzeggen om te kunnen leren?','Ze zit het hele weekend op haar kamer. De zorgen worden alleen maar groter.','Ze gaat mee, maar zit de hele middag te piekeren over wat ze nog moet doen.']
+  ],
+  2:[
+   ['Noa ligt weer wakker. Haar mentor vertelde over een piekerkwartier: een vast moment op de dag om te piekeren.','Schrijft Noa haar zorgen op voor het piekerkwartier van morgen?','Het briefje ligt op haar bureau. Het wordt rustiger in haar hoofd.','Ze blijft malen. Om drie uur \'s nachts is ze nog wakker.'],
+   ['Tijdens de toets komt de gedachte: "Ik ga dit verpesten."','Laat Noa de gedachte er gewoon zijn, zonder ertegen te vechten?','De gedachte is er nog, maar ze kan haar aandacht weer bij de opgaven houden.','Ze probeert de gedachte weg te duwen. Hij wordt alleen maar harder.'],
+   ['Mama Tessa vraagt hoe het écht gaat.','Vertelt Noa eerlijk dat ze vaak piekert?','Tessa luistert. Samen spreken ze af wat kan helpen.','Noa zegt dat alles goed is. Het blijft stil aan tafel.']
+  ]},
+ yannick:{name:'Yannick',c:'#18c5f6',g:'#0d3a52',tag:'Sporten, vergelijken, vermijden en somberheid',
+  1:[
+   ['Yannick wil bij het eerste voetbalteam. Na de training ziet hij dat zijn teamgenoot Daan veel sneller is.','Moet Yannick elke avond extra gaan hardlopen?','Yannick traint zich suf. Zijn huiswerk schiet erbij in.','Hij gaat naar huis en kijkt de hele avond filmpjes van profvoetballers.'],
+   ['Op Instagram ziet Yannick foto\'s van een feestje. Hij was niet uitgenodigd.','Moet Yannick doen alsof het hem niks kan schelen?','Hij zegt er niks over. Maar het blijft knagen.','Hij vraagt Noa erover. Zij heeft geen tijd, ze moet leren.'],
+   ['Bij de wedstrijd zit Yannick op de bank.','Moet Yannick volgende week een smoes verzinnen om niet te gaan?','Thuis op de bank voelt het even veilig. Daarna voelt hij zich nog somberder.','Hij gaat, maar zegt de hele wedstrijd niks.'],
+   ['Mama Tessa vindt dat hij te veel op zijn telefoon zit en wordt boos.','Moet Yannick naar zijn kamer gaan en de deur dichtdoen?','Hij zit alleen op zijn kamer. Niemand weet hoe het echt met hem gaat.','Hij blijft beneden, maar zegt nauwelijks iets.']
+  ],
+  2:[
+   ['Yannick vergelijkt zich weer met Daan.','Richt Yannick zijn aandacht op wat hij zelf leuk vindt aan voetbal?','Hij merkt weer waarom hij voetbal leuk vond. Het vergelijken wordt minder belangrijk.','Hij blijft kijken naar wat Daan beter doet. Zijn plezier zakt weg.'],
+   ['Yannick voelt zich somber en wil niemand zien. Een vriend appt of hij mee naar buiten gaat.','Gaat Yannick toch even mee?','Het is niet meteen leuk, maar na een uur voelt hij zich iets lichter.','Hij blijft binnen. De middag voelt eindeloos.'],
+   ['Papa Rob vraagt voor de derde keer of alles goed gaat.','Vertelt Yannick hoe hij zich echt voelt?','Rob luistert zonder meteen oplossingen te geven. Dat helpt.','"Gaat prima." Rob blijft bezorgd kijken.']
+  ]}
+};
+const QUIZ=[
+ ['Herken je de problemen waar Noa of Yannick mee te maken kregen?',['Ja, heel erg','Een beetje','Nee']],
+ ['Pieker jij wel eens?',['Bijna nooit','Soms','Vaak']],
+ ['Wat zou jou helpen tegen piekeren?',['Erover praten','Een piekerkwartier','Bewegen of sporten','Minder op mijn telefoon','Weet ik niet'],1]
+];
+const TALK=['Wie heb je gevolgd in de films?','Herken je de problemen waar ze mee te maken krijgen?','Denk je dat de problemen van het personage groter zijn geworden door de genomen keuzes?','Heb je tips voor Noa en Yannick?','Veel jongeren piekeren. Pieker jij wel eens?','Als je piekert, waar gaat dat dan over?','Wat zou kunnen helpen tegen piekeren?'];
+const HELP=['vertrouwenspersoon op school','huisarts','je sportcoach','een familielid','mentor','je ouders','haptotherapeut','ouders van een vriend / vriendin','jongerenwerkers','psycholoog','etc.'];
+
+/* slide list: id, label, what the student screen does */
+const SL=[
+ {id:'lobby',l:'Klas binnenkomen',st:'wait'},
+ {id:'cover',l:'Titel',st:'wait'},
+ {id:'prog',l:'Lesprogramma',st:'wait'},
+ {id:'begin',l:'Les 1 · Beginscène klassikaal',st:'board'},
+ {id:'film1',l:'Les 1 · Film 1 op eigen scherm',st:'film',f:1},
+ {id:'klaar1',l:'Les 1 · Klaar met kijken',st:'film',f:1},
+ {id:'film2',l:'Les 2 · Film 2 op eigen scherm',st:'film',f:2},
+ {id:'klaar2',l:'Les 2 · Klaar met kijken',st:'film',f:2},
+ {id:'vragen',l:'Vragenlijst',st:'quiz'},
+ {id:'talk',l:'Nagesprek',st:'talk'},
+ {id:'hulp',l:'Zit je ergens mee?',st:'help'},
+ {id:'end',l:'Einde',st:'end'}
+];
+
+/* ---------- connection: Claude room (live, across devices) or local tabs ---------- */
+let roomP=null;
+function getRoom(){
+ if(!roomP) roomP=(async()=>{
+  for(let i=0;i<30&&!self.claude?.use;i++) await new Promise(r=>setTimeout(r,100));
+  if(!self.claude?.use) return null;
+  return Promise.race([self.claude.use('room').catch(()=>null),new Promise(r=>setTimeout(()=>r(null),15000))]);
+ })();
+ return roomP;
+}
+async function connect(code,onPeers,onStatus){
+ const name='klas-'+code.toLowerCase();
+ const ns=await getRoom();
+ if(ns){
+  try{
+   const r=await ns.join(name);
+   r.onPeers(ch=>onPeers(ch.peers.filter(p=>p.kind!=='agent').map(p=>({id:p.peer,me:p.sameTab,p:p.presence||{},at:p.updatedAt}))),()=>onStatus('off'));
+   r.onConnection(c=>onStatus(c?'live':'wait'));
+   return {mode:'room',set:x=>r.presence(x).catch(()=>{}),leave:()=>r.leave().catch(()=>{})};
+  }catch(e){}
+ }
+ if(!self.claude&&SB.url&&self.supabase){
+  try{
+   const cl=SB.cl||(SB.cl=self.supabase.createClient(SB.url,SB.key)),key=Math.random().toString(36).slice(2);
+   const ch=cl.channel('shitzooi-'+name,{config:{presence:{key}}});let me={},ok=false,tm=null;
+   const list=()=>{const st=ch.presenceState(),out=[];for(const k in st){const a=st[k],p=a[a.length-1]||{};const{presence_ref,_t,...rest}=p;out.push({id:k,me:k===key,p:rest,at:+_t||0})}if(!out.some(x=>x.me))out.push({id:key,me:true,p:me,at:Date.now()});onPeers(out)};
+   const push=()=>{clearTimeout(tm);tm=setTimeout(()=>{if(ok)ch.track({...me,_t:Date.now()}).catch(()=>{})},150)};
+   ch.on('presence',{event:'sync'},list).subscribe(st=>{if(st==='SUBSCRIBED'){ok=true;onStatus('live');push()}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){ok=false;onStatus('wait')}else if(st==='CLOSED'){ok=false;onStatus('off')}});
+   onStatus('wait');
+   return {mode:'sb',set:x=>{me={...me,...x};list();push()},leave(){try{ch.untrack();cl.removeChannel(ch)}catch(e){}}};
+  }catch(e){}
+ }
+ let bc=null;try{bc=new BroadcastChannel('shz-'+name)}catch(e){}
+ const id=Math.random().toString(36).slice(2),others=new Map();let me={};
+ const list=()=>onPeers([{id,me:true,p:me,at:Date.now()},...[...others].map(([k,v])=>({id:k,me:false,p:v.p,at:v.at}))]);
+ const send=()=>{try{bc&&bc.postMessage({id,p:me})}catch(e){}};
+ if(bc)bc.onmessage=e=>{const d=e.data;if(!d||!d.id||d.id===id)return;
+  if(d.bye)others.delete(d.id);else{const o=others.get(d.id);others.set(d.id,{p:d.p||{},at:o&&JSON.stringify(o.p)===JSON.stringify(d.p)?o.at:Date.now(),seen:Date.now()});if(!o)send()}
+  list()};
+ const iv=setInterval(()=>{send();const n=Date.now();let c=0;for(const[k,v]of others)if(n-v.seen>7000){others.delete(k);c=1}if(c)list()},2000);
+ onStatus(bc?'local':'off');
+ return {mode:'local',set:x=>{me={...me,...x};send();list()},leave(){clearInterval(iv);try{bc.postMessage({id,bye:1});bc.close()}catch(e){}}};
+}
+const STAT={live:['#38e08c','Live verbonden'],wait:['#ffb400','Verbinden…'],local:['#ffb400','Alleen dit apparaat (lokale test)'],off:['#ff5a5a','Geen live verbinding']};
+function showStatus(k){const e=$('#st');if(!e)return;const[c,t]=STAT[k]||STAT.wait;e.style.setProperty('--c',c);e.textContent=t}
+
+const app=$('#app');
+let conn=null,peers=[],role=null,T=null,S=null,timer=null,botIv=null;
+function leave(){if(conn)conn.leave();conn=null;peers=[];clearTimeout(timer);clearInterval(botIv)}
+
+/* ---------- home ---------- */
+function home(){
+ leave();role=null;
+ const t=LS.get('shz-t'),s=LS.get('shz-s');
+ app.innerHTML=`<div class="home"><div class="pic" role="img" aria-label="Het gezin Hofstede uit Shitzooi"></div>
+ <div class="txt"><img class="logo" src="logo.png" alt="Shitzooi"><span class="pill cy">PIEKEREN</span>
+ <h1>Het klaslokaal waar niemand meer een QR-code hoeft te scannen</h1>
+ <p class="mut">De docent maakt een klas aan, leerlingen doen één keer mee met een code. Daarna volgt elk scherm de les vanzelf, en de keuzefilms verschijnen op het juiste moment.</p>
+ <div class="choice">
+  <button class="pri" id="bt"><b>Ik ben docent</b><span>Maak een klaslokaal aan</span></button>
+  <button id="bs"><b>Ik ben leerling</b><span>Doe mee met de code van je docent</span></button>
+  ${t?`<button id="rt"><b>Verder met klas ${esc(t.code)}</b><span>Je eigen klas van eerder, als docent</span></button>`:''}
+  ${s?`<button id="rs"><b>Terug naar klas ${esc(s.code)}</b><span>Als leerling ${esc(s.n)}</span></button>`:''}
+ </div><p class="note">Prototype voor een pitch. De films zijn tijdelijke voorbeelden met tekst, de echte Shitzooi-films komen op die plek.</p></div></div>`;
+ $('#bt').onclick=()=>{T={code:newCode(),s:0,bots:[],bt:0};LS.set('shz-t',T);teacher()};
+ $('#bs').onclick=()=>join('');
+ if(t)$('#rt').onclick=()=>{T=t;teacher()};
+ if(s)$('#rs').onclick=()=>{S=s;student()};
+}
+function newCode(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<4;i++)c+=a[Math.floor(Math.random()*a.length)];return c}
+
+/* ---------- teacher ---------- */
+function teacher(){
+ leave();role='t';
+ app.innerHTML=`<div class="t" id="tv"><header class="bar"><img class="logo" src="logo.png" alt="Shitzooi"><span class="pill cy">PIEKEREN</span>
+ <span class="codebox">Klascode<b>${esc(T.code)}</b></span><span class="st" id="st"></span><span class="sp"></span>
+ <button id="bots">Testleerlingen toevoegen</button><button id="pres">Presenteren</button><button id="quit">Stoppen</button></header>
+ <div class="tm"><section class="left"><div class="sw"><div class="stage" id="stage"></div></div>
+ <nav class="nav"><button id="prev">Vorige</button><span id="pos"></span><button class="pri" id="next">Volgende</button></nav></section>
+ <aside id="side"></aside></div></div>`;
+ $('#prev').onclick=()=>go(-1);$('#next').onclick=()=>go(1);
+ $('#quit').onclick=()=>{LS.del('shz-t');home()};
+ $('#pres').onclick=()=>{const v=$('#tv');v.classList.toggle('pres');$('#pres').textContent=v.classList.contains('pres')?'Stop presenteren':'Presenteren';if(v.classList.contains('pres'))v.requestFullscreen?.().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{})};
+ $('#bots').onclick=addBots;
+ drawStage();drawLive();showStatus('wait');
+ connect(T.code,p=>{peers=p;drawLive()},showStatus).then(c=>{conn=c;pushT()});
+ botIv=setInterval(tickBots,1400);
+}
+function pushT(){LS.set('shz-t',T);conn&&conn.set({r:'t',s:T.s,bt:T.bt||0})}
+function go(d){const n=Math.max(0,Math.min(SL.length-1,T.s+d));if(n===T.s)return;T.s=n;pushT();drawStage();drawLive()}
+function students(){
+ const m=new Map();
+ for(const x of peers){const p=x.p;if(p.r!=='s'||typeof p.n!=='string')continue;m.set(x.id,{id:x.id,n:p.n.slice(0,30),c:FILMS[p.c]?p.c:'',f1:Array.isArray(p.f1)?p.f1:[0,0,0],f2:Array.isArray(p.f2)?p.f2:[0,0,0],q:Array.isArray(p.q)?p.q:null})}
+ for(const b of T.bots)m.set(b.id,b);
+ return [...m.values()].sort((a,b)=>a.n.localeCompare(b.n));
+}
+function fp(st,f){const a=st['f'+f]||[0,0,0];return{done:!!a[2],pct:a[2]?100:(a[1]?Math.round(a[0]/a[1]*100):0)}}
+function slideHTML(){
+ const id=SL[T.s].id,g='<div class="ghost">SH!TZOOI</div>';
+ if(id==='lobby'){const url=appUrl()?appUrl()+'#klas-'+T.code.toLowerCase():'';
+  return `<div class="sl">${g}<div class="cols"><div style="display:grid;gap:1.6cqw"><span class="pill">DOE MEE</span><h2 style="font-size:3.6cqw">Pak je laptop of telefoon</h2>
+  <ol class="steps big"><li><b>1</b><span>${url?'Scan de code of open de Shitzooi-klas':'Open de Shitzooi-klas'}</span></li><li><b>2</b><span>Kies <i>Ik ben leerling</i></span></li><li><b>3</b><span>Vul deze code in</span></li></ol>
+  <div class="codebig">${esc(T.code)}</div></div>${url?'<div class="qr" id="qr"></div>':''}</div>
+  <div id="live"></div><p class="sm">Dit is de enige keer dat leerlingen iets hoeven te scannen of in te typen.</p></div>`}
+ if(id==='cover')return `<div class="sl cover"><div class="img"></div><div class="ov"><img class="logo" src="logo.png" alt="Shitzooi"><span class="pill cy" style="font-size:2cqw">PIEKEREN</span></div></div>`;
+ if(id==='prog')return `<div class="sl">${g}<div class="prog"><div style="display:grid;gap:1.4cqw"><span class="pill cy">PIEKEREN</span><h2>Lesprogramma</h2></div>
+  <div style="display:grid;gap:4cqw"><div class="les"><span class="pill">LES 1</span><dl><div><dt>Beginscène kijken (5 min.)</dt><dd>Dit doe je klassikaal</dd></div><div><dt>Film 1 kijken (± 25 min.)</dt><dd>Individueel kijken naar Yannick of Noa</dd></div></dl></div>
+  <div class="les"><span class="pill">LES 2</span><dl><div><dt>Film 2 kijken (20 min.)</dt><dd>Hoe ga je om met thema's uit de film?</dd></div><div><dt>Vragen beantwoorden</dt><dd>Herken je thema's uit de film?</dd></div></dl></div></div></div></div>`;
+ if(id==='begin'){const run=T.bt&&Date.now()-T.bt<20000,dn=T.bt&&!run;
+  return `<div class="sl">${g}<div style="display:flex;justify-content:space-between;align-items:center"><span class="pill">LES 1</span><span class="sm">Op het bord · duurt 5 minuten</span></div>
+  <h2 style="font-size:3.6cqw">Bekijk de beginscène klassikaal</h2>
+  <div class="player">${T.bt?`<div class="lbl"><h3>${dn?'Einde beginscène':'Beginscène speelt…'}</h3><p class="sm">Voorbeeld: hier speelt de echte beginscène, ingekort tot 20 seconden.</p>${dn?'<p class="big">Klik op <b>Volgende</b>: film 1 verschijnt vanzelf op ieders scherm.</p>':''}</div><div class="pb"><i style="--d:20s;--o:-${Math.min(20,(Date.now()-T.bt)/1000).toFixed(1)}s"></i></div>`:`<div class="lbl"><button class="playbtn" id="play" aria-label="Speel beginscène"></button><p class="sm">Start de beginscène</p></div>`}</div>
+  <p class="sm" style="text-align:center">Op de schermen van de leerlingen staat nu: <i>kijk mee naar het bord</i>.</p></div>`}
+ if(id==='film1'||id==='film2'){const f=id==='film1'?1:2;
+  return `<div class="sl" style="justify-content:flex-start">${g}<div style="display:flex;justify-content:space-between;align-items:center;gap:2cqw"><span class="pill">LES ${f}</span><span class="sm">Pak je oortjes of koptelefoon</span></div>
+  <h2 style="font-size:3.6cqw">Iedereen kijkt film ${f} op eigen scherm</h2><p class="sm">${f===1?'± 25 minuten · leerlingen kiezen zelf Noa of Yannick':'± 20 minuten · iedereen volgt hetzelfde personage als in les 1'}. De film staat al klaar, niemand hoeft iets te scannen.</p><div id="live" style="display:grid;gap:1.6cqw"></div></div>`}
+ if(id==='klaar1'||id==='klaar2')return `<div class="sl center">${g}<img src="logo.png" alt="Shitzooi" style="height:4cqw;align-self:center"><h2 style="font-size:3.4cqw">Klaar met kijken?</h2><p class="big">Doe dan rustig iets voor jezelf, tot de anderen ook klaar zijn.</p><span class="pill ol" style="font-size:1.6cqw">${id==='klaar1'?'In de volgende mentorles gaan we verder.':'Daarna gaan we door naar de vragenlijst.'}</span><div id="live"></div></div>`;
+ if(id==='vragen')return `<div class="sl">${g}<span class="pill">VRAGENLIJST</span><h2>Vul de vragenlijst in op je eigen scherm</h2><p class="big">Hij staat al klaar. Blijft anoniem: de docent ziet alleen de totalen.</p><div id="live"></div></div>`;
+ if(id==='talk')return `<div class="sl" style="justify-content:flex-start;padding-top:4cqw">${g}<h2 style="font-size:3.4cqw">Nagesprek</h2><p class="sm">Loop samen de vragen uit de vragenlijst door en bespreek de films.</p>
+  <div class="cols" style="align-items:start"><div class="qs talkq" style="justify-content:flex-start;gap:.8cqw">${TALK.map(q=>`<span>${esc(q)}</span>`).join('')}</div><div id="live" class="res"></div></div></div>`;
+ if(id==='hulp')return `<div class="sl center">${g}<h2 style="font-size:3.4cqw">Zit je ergens mee?</h2><p class="big">Praat er met een volwassene over.<br>Er is altijd iemand die je kan helpen.</p><div class="qs">${HELP.map(q=>`<span>${esc(q)}</span>`).join('')}</div><p class="sm">Deze lijst staat nu ook op het scherm van elke leerling.</p></div>`;
+ return `<div class="sl center">${g}<img src="logo.png" alt="Shitzooi" style="height:9cqw;align-self:center"><span class="pill cy" style="font-size:2cqw">PIEKEREN</span></div>`;
+}
+let qrTry=0;
+function drawStage(){
+ $('#stage').innerHTML=slideHTML();
+ $('#pos').textContent=`${T.s+1} / ${SL.length} · ${SL[T.s].l}`;
+ $('#prev').disabled=T.s===0;$('#next').disabled=T.s===SL.length-1;
+ const p=$('#play');if(p)p.onclick=()=>{T.bt=Date.now();pushT();drawStage();clearTimeout(timer);timer=setTimeout(()=>{if(SL[T.s].id==='begin')drawStage()},20100)};
+ const q=$('#qr');
+ if(q){if(self.qrcode){const qr=qrcode(0,'M');qr.addData(appUrl()+'#klas-'+T.code.toLowerCase());qr.make();q.innerHTML=qr.createSvgTag({scalable:true,margin:0})}else if(qrTry++<20)setTimeout(()=>{if(SL[T.s].id==='lobby'&&$('#qr'))drawStage()},500)}
+}
+function drawLive(){
+ if(role!=='t')return;
+ const all=students(),id=SL[T.s].id,L=$('#live'),sf=SL[T.s].f;
+ /* side list */
+ $('#side').innerHTML=`<h3>Leerlingen (${all.length})</h3>${all.length?'':'<p class="note">Nog niemand binnen. Laat leerlingen de code invullen, of voeg testleerlingen toe.</p>'}`+all.map(s=>{
+  const ch=s.c?FILMS[s.c].name:'nog geen keuze';
+  if(sf){const x=fp(s,sf);return `<div class="row"><span class="nm">${esc(s.n)}</span><span class="tag ${x.done?'ok':'bz'}">${x.done?'klaar':x.pct+'%'}</span><span class="ch">${esc(ch)}</span><span></span><div class="bar2"><i class="${x.done?'d':''}" style="width:${x.pct}%"></i></div></div>`}
+  if(id==='vragen'||id==='talk')return `<div class="row"><span class="nm">${esc(s.n)}</span><span class="tag ${s.q?'ok':'bz'}">${s.q?'ingevuld':'bezig'}</span></div>`;
+  return `<div class="row"><span class="nm">${esc(s.n)}</span><span class="tag ok">binnen</span><span class="ch">${s.id.startsWith('bot')?'testleerling':'verbonden'}</span></div>`}).join('');
+ if(!L)return;
+ if(id==='lobby'){L.innerHTML=`<p class="big" style="margin-bottom:1cqw"><b>${all.length}</b> ${all.length===1?'leerling':'leerlingen'} binnen</p><div class="chips">${all.map(s=>`<span>${esc(s.n)}</span>`).join('')}</div>`;return}
+ if(sf){const n=all.filter(s=>fp(s,sf).done).length,ok=all.length&&n===all.length;
+  const cards=all.map(s=>{const x=fp(s,sf);return `<div class="card ${x.done?'d':''}"><b>${esc(s.n)}</b><span class="sm">${s.c?esc(FILMS[s.c].name):'kiest personage'} · ${x.done?'klaar':x.pct+'%'}</span><div class="bar2"><i class="${x.done?'d':''}" style="width:${x.pct}%"></i></div></div>`}).join('');
+  if(id.startsWith('klaar')){L.innerHTML=`<p class="sm">${n} van ${all.length} klaar${ok?' · iedereen is klaar':''}</p>`;return}
+  L.innerHTML=`<div style="display:flex;align-items:center;gap:3cqw;flex-wrap:wrap"><div class="count ${ok?'all':''}"><b>${n}/${all.length}</b><span class="big">klaar met kijken</span></div>${ok?'<span class="banner">Iedereen is klaar. Klik op Volgende.</span>':''}</div><div class="grid">${cards}</div>`;return}
+ if(id==='vragen'){const n=all.filter(s=>s.q).length;L.innerHTML=`<div class="count ${all.length&&n===all.length?'all':''}"><b>${n}/${all.length}</b><span class="big">ingevuld</span></div>`;return}
+ if(id==='talk'){const d=all.filter(s=>s.q),bar=(lab,v,max)=>`<div class="br"><span>${esc(lab)}</span><div class="bar2"><i style="width:${max?v/max*100:0}%"></i></div><b>${v}</b></div>`;
+  const nC=k=>all.filter(s=>s.c===k).length;
+  let h=`<div><h4>Gevolgd</h4>${bar('Noa',nC('noa'),all.length)}${bar('Yannick',nC('yannick'),all.length)}</div>`;
+  QUIZ.forEach(([q,o,multi],i)=>{if(i===0)return;h+=`<div><h4>${esc(q)}</h4>${o.map((lab,j)=>bar(lab,d.filter(s=>multi?(Array.isArray(s.q[i])&&s.q[i].includes(j)):s.q[i]===j).length,d.length)).join('')}</div>`});
+  L.innerHTML=h+`<p class="sm">${d.length} antwoorden, alleen totalen. Voorbeeldvragen.</p>`;return}
+}
+const BOTN=['Sam','Lina','Milan','Jesse','Noor','Daan'];
+function addBots(){const have=T.bots.length;if(have>=6)return;for(let i=have;i<Math.min(6,have+3);i++)T.bots.push({id:'bot'+i,n:BOTN[i],c:'',f1:[0,4,0],f2:[0,3,0],q:null});LS.set('shz-t',T);drawLive()}
+function tickBots(){
+ if(!T||!T.bots.length)return;const sl=SL[T.s];let ch=0;
+ for(const b of T.bots){
+  if(sl.f){if(!b.c){b.c=Math.random()<.5?'noa':'yannick';ch=1}const a=b['f'+sl.f];a[1]=FILMS[b.c][sl.f].length;
+   if(!a[2]&&Math.random()<.35){a[0]++;if(a[0]>=a[1])a[2]=1;ch=1}}
+  if(sl.id==='vragen'&&!b.q&&Math.random()<.3){b.q=[r(3),r(3),[r(5),r(5)].filter((v,i,x)=>x.indexOf(v)===i)];ch=1}
+ }
+ if(ch){LS.set('shz-t',T);drawLive()}
+}
+const r=n=>Math.floor(Math.random()*n);
+
+/* ---------- student ---------- */
+function join(code){
+ leave();role=null;
+ app.innerHTML=`<form class="panel" id="jf"><img class="logo" src="logo.png" alt="Shitzooi" style="height:40px;justify-self:center"><h2 style="text-align:center;font-size:30px;font-weight:900">Doe mee met de les</h2>
+ <label>Code van je docent<input id="code" maxlength="4" autocomplete="off" value="${esc(code)}" placeholder="ABCD"></label>
+ <label>Je voornaam<input id="nm" maxlength="24" autocomplete="off" placeholder="Bijvoorbeeld Sam"></label>
+ <p class="err" id="err"></p><button class="pri" type="submit">Doe mee</button><button type="button" id="back">Terug</button></form>`;
+ $('#back').onclick=home;
+ (code?$('#nm'):$('#code')).focus();
+ $('#jf').onsubmit=e=>{e.preventDefault();const c=$('#code').value.trim().toUpperCase(),n=$('#nm').value.trim();
+  if(!/^[A-Z0-9]{4}$/.test(c)){$('#err').textContent='De code heeft 4 tekens. Je ziet hem op het bord.';return}
+  if(!n){$('#err').textContent='Vul je voornaam in.';return}
+  S={code:c,n,c:'',f:{1:null,2:null},q:null};LS.set('shz-s',S);student()};
+}
+let tSlide=null,lastKey='';
+function student(){
+ leave();role='s';tSlide=null;lastKey='';
+ app.innerHTML=`<div class="s"><header class="bar"><img class="logo" src="logo.png" alt="Shitzooi"><span style="font-size:14px"><b>${esc(S.n)}</b> · klas ${esc(S.code)}</span><span class="st" id="st"></span></header><main id="sv"></main></div>`;
+ showStatus('wait');drawStudent();
+ connect(S.code,p=>{peers=p;const t=peers.filter(x=>x.p.r==='t'&&Number.isInteger(x.p.s)).sort((a,b)=>b.at-a.at)[0];const ns=t?Math.max(0,Math.min(SL.length-1,t.p.s)):null;if(ns!==tSlide){tSlide=ns;drawStudent()}},showStatus).then(c=>{conn=c;pushS()});
+}
+function film(f){return S.f[f]||(S.f[f]={i:0,ph:'play',t:Date.now(),a:[]})}
+function pushS(){LS.set('shz-s',S);if(!conn)return;const fa=f=>{const x=S.f[f],n=S.c?FILMS[S.c][f].length:0;return x?[Math.min(x.i,n),n,x.ph==='end'?1:0]:[0,n,0]};conn.set({r:'s',n:S.n,c:S.c||'',f1:fa(1),f2:fa(2),q:S.q})}
+function drawStudent(force){
+ const sl=tSlide==null?null:SL[tSlide];
+ const key=JSON.stringify([tSlide,S.c,sl&&sl.f?S.f[sl.f]:0,!!S.q]);
+ if(key===lastKey&&!force)return;lastKey=key;clearTimeout(timer);
+ const V=$('#sv');if(!V)return;
+ const wait=(h,p,ic)=>`<div class="sv wait">${ic||'<div class="eye"></div>'}<h2>${h}</h2><p class="big mut">${p}</p></div>`;
+ if(!sl){V.innerHTML=wait('Je bent binnen, '+esc(S.n),'We wachten tot de docent de les start. Je scherm verandert vanzelf.');return}
+ if(sl.st==='wait'){V.innerHTML=wait('Kijk naar het bord','Je hoeft nu niks te doen. Zodra je iets moet doen, verschijnt het hier vanzelf.');return}
+ if(sl.st==='board'){V.innerHTML=wait('Kijk mee naar het grote scherm','We kijken de beginscène samen. Daarna verschijnt film 1 hier vanzelf.');return}
+ if(sl.st==='help'){V.innerHTML=`<div class="sv"><h2>Zit je ergens mee?</h2><p class="big">Praat er met een volwassene over. Er is altijd iemand die je kan helpen.</p><div class="list">${HELP.map(h=>`<span>${esc(h)}</span>`).join('')}</div></div>`;return}
+ if(sl.st==='talk'){V.innerHTML=`<div class="sv"><h2>Nagesprek</h2><p class="big mut">We praten samen in de klas. Deze vragen staan ook op het bord.</p><div class="list">${TALK.map(h=>`<span>${esc(h)}</span>`).join('')}</div></div>`;return}
+ if(sl.st==='end'){V.innerHTML=wait('Dit was Shitzooi Piekeren','Bedankt voor het meedoen!','<img class="logo" src="logo.png" alt="Shitzooi">');return}
+ if(sl.st==='quiz')return drawQuiz(V);
+ if(sl.st==='film')return drawFilm(V,sl.f);
+}
+function drawFilm(V,f){
+ if(!S.c){V.innerHTML=`<div class="sv"><span class="pill">PAK JE OORTJES</span><h2>Wie wil je volgen?</h2><p class="mut">Je kijkt film ${f} op je eigen scherm en maakt zelf de keuzes.</p><div class="pick">${Object.entries(FILMS).map(([k,v])=>`<button data-c="${k}" style="--c:${v.c}"><b>${v.name}</b><span>${v.tag}</span></button>`).join('')}</div></div>`;
+  V.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{S.c=b.dataset.c;film(f).t=Date.now();pushS();drawStudent()});return}
+ const F=FILMS[S.c],sc=F[f],x=film(f);
+ if(x.ph==='end'){V.innerHTML=`<div class="sv"><div class="done"></div><h2>Klaar met kijken?</h2><p class="big">Doe dan rustig iets voor jezelf, tot de anderen ook klaar zijn.</p><p class="mut">Je docent ziet dat je klaar bent. Straks gaat de les vanzelf verder.</p></div>`;return}
+ const cur=sc[x.i],el=Date.now()-x.t,top=`<div class="top"><span>Film ${f} · ${F.name}</span><span>Scène ${x.i+1} van ${sc.length}</span></div>`;
+ const next=()=>{if(x.ph==='play'){x.ph='ask'}else if(x.ph==='res'){x.i++;x.ph=x.i>=sc.length?'end':'play'}x.t=Date.now();pushS();drawStudent()};
+ let body;
+ if(x.ph==='play')body=`<div class="frame" style="--g:${F.g}">${top}<p>${esc(cur[0])}</p><div class="pb"><i style="--d:${PLAY}ms;--o:-${Math.min(el,PLAY)}ms"></i></div></div><button id="skip">Sla over (demo)</button>`;
+ else if(x.ph==='ask')body=`<div class="frame" style="--g:${F.g}">${top}<p>${esc(cur[0])}</p></div><div class="ask"><h3>${esc(cur[1])}</h3><div class="yn"><button class="pri" data-a="1">Ja</button><button class="cy" data-a="0">Nee</button></div></div>`;
+ else body=`<div class="frame" style="--g:${F.g}">${top}<p>${esc(x.a[x.i]?cur[2]:cur[3])}</p><div class="pb"><i style="--d:${RES}ms;--o:-${Math.min(el,RES)}ms"></i></div></div><button id="skip">Verder (demo)</button>`;
+ V.innerHTML=`<div class="sv"><div class="film">${body}<p class="note">Voorbeeldscène. Hier speelt straks de echte interactieve film.</p></div></div>`;
+ V.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{x.a[x.i]=b.dataset.a==='1'?1:0;x.ph='res';x.t=Date.now();pushS();drawStudent()});
+ const sk=$('#skip');if(sk)sk.onclick=next;
+ if(x.ph!=='ask')timer=setTimeout(next,Math.max(0,(x.ph==='play'?PLAY:RES)-el));
+}
+function drawQuiz(V){
+ if(S.q){V.innerHTML=`<div class="sv"><div class="done"></div><h2>Bedankt!</h2><p class="big mut">Je antwoorden zijn verstuurd. Straks bespreken we ze samen in de klas.</p></div>`;return}
+ V.innerHTML=`<form class="sv" id="qf"><span class="pill">VRAGENLIJST</span><h2>Vul de vragenlijst in</h2><p class="mut">Blijft anoniem: je docent ziet alleen de totalen van de klas.</p><div class="qz">${QUIZ.map(([q,o,m],i)=>`<fieldset><legend>${esc(q)}${m?' <span class="note">(meerdere mogelijk)</span>':''}</legend>${o.map((lab,j)=>`<label class="opt"><input type="${m?'checkbox':'radio'}" name="q${i}" id="q${i}_${j}" value="${j}">${esc(lab)}</label>`).join('')}</fieldset>`).join('')}</div>
+ <p class="err" id="err"></p><button class="pri" type="submit" style="width:100%">Versturen</button><p class="note">Voorbeeldvragen. De echte vragenlijst van Shitzooi komt hier.</p></form>`;
+ $('#qf').onsubmit=e=>{e.preventDefault();const a=QUIZ.map(([q,o,m],i)=>{const v=[...document.querySelectorAll(`[name=q${i}]:checked`)].map(x=>+x.value);return m?v:(v.length?v[0]:null)});
+  if(a.some((v,i)=>QUIZ[i][2]?!v.length:v===null)){$('#err').textContent='Beantwoord alle vragen.';return}
+  S.q=a;pushS();drawStudent(true)};
+}
+
+/* ---------- start ---------- */
+addEventListener('keydown',e=>{if(role!=='t'||e.target.closest('input'))return;if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();go(1)}if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(-1)}if(e.key==='Escape'&&$('#tv')?.classList.contains('pres'))$('#pres').click()});
+addEventListener('hashchange',route);
+function route(){const m=/^#klas-([a-z0-9]{4})$/.exec(location.hash);if(m){const s=LS.get('shz-s');if(s&&s.code===m[1].toUpperCase()){S=s;student()}else join(m[1].toUpperCase())}else if(location.hash==='#docent'){const t=LS.get('shz-t');T=t||{code:newCode(),s:0,bots:[],bt:0};LS.set('shz-t',T);teacher()}else if(!role)home()}
+route();
+}
+</script>
+</body>
+</html>
