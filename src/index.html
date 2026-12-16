@@ -6,7 +6,7 @@
 <title>Shitzooi live klaslokaal</title>
 <meta name="claude:search" content="Prototype van een live klaslokaal voor het lesprogramma Shitzooi Piekeren. De docent maakt een klas met een code, leerlingen doen mee op hun eigen apparaat en volgen de dia's live. Interactieve keuzefilms verschijnen vanzelf op ieders scherm en de docent ziet wie klaar is. Werkt als een soort Kahoot of Nearpod voor mentorlessen, in zwart met roze en blauw.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#000;--ink:#fff;--mut:#a8a8b4;--card:#111116;--line:#2b2b35;--pk:#ff3fcf;--cy:#18c5f6;--ok:#38e08c}
 *{box-sizing:border-box;min-width:0}
@@ -26,6 +26,7 @@ h1,h2,h3{line-height:1.05;margin:0}
 .pill.ol{background:none;border:1.5px solid #fff;box-shadow:0 0 14px rgba(255,63,207,.5);font-weight:600}
 .mut{color:var(--mut)}
 .note{font-size:13px;color:var(--mut)}
+.logo,img[alt=Shitzooi]{mix-blend-mode:screen}
 .logo{height:26px;display:block}
 
 /* home */
@@ -170,6 +171,47 @@ aside h3{font-size:16px;margin-bottom:10px}
 .list span{border:1.5px solid #fff;border-radius:99px;padding:6px 14px;font-size:15px}
 body:has(.t) .demo{display:none}
 .demo{position:fixed;bottom:0;left:0;right:0;font-size:12px;color:#777;text-align:center;padding:4px;pointer-events:none}
+/* refresh */
+body{background:#050507}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(45% 55% at 0% 0%,rgba(255,63,207,.16),transparent 70%),radial-gradient(45% 55% at 100% 100%,rgba(24,197,246,.13),transparent 70%)}
+h1,h2,.sl h2,.codebig,.count b{font-stretch:72%;letter-spacing:-.005em}
+.home h1{font-size:clamp(40px,5.4vw,60px);line-height:.98}
+.bar{background:rgba(8,8,12,.7);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);position:sticky;top:0;z-index:5}
+.stage{border:0;border-radius:18px;background:radial-gradient(60% 80% at 100% 0%,rgba(255,63,207,.13),transparent 60%),radial-gradient(55% 75% at 0% 100%,rgba(24,197,246,.11),transparent 60%),#040406;box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.08)}
+.ghost{color:rgba(255,255,255,.035);font-stretch:72%}
+aside{background:rgba(255,255,255,.015)}
+aside h3{display:flex;justify-content:space-between;align-items:center}
+aside h3 small{font-size:12px;color:var(--mut);font-weight:600}
+.row{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 10px;border-bottom:0;padding:8px;border-radius:12px;margin-bottom:4px;background:rgba(255,255,255,.03)}
+.row .bar2{grid-column:2/-1}
+.row .ch{grid-column:2}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:14px;color:#000;background:var(--c,#555);grid-row:span 3;flex:none}
+.row:not(:has(.bar2)) .av{grid-row:span 2}
+.card{grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:1cqw;background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.08)}
+.card .av{width:3.4cqw;height:3.4cqw;font-size:1.4cqw;grid-row:span 2}
+.card .bar2{grid-column:1/-1}
+.card.d{background:rgba(56,224,140,.08)}
+.qr{box-shadow:0 0 4cqw rgba(255,63,207,.35)}
+.player{border:0;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 2cqw 6cqw rgba(0,0,0,.6)}
+.nav button{min-width:120px}
+/* student */
+.s .bar{padding:10px 14px}
+.me{display:flex;align-items:center;gap:8px;font-size:14px}
+.me .av{width:30px;height:30px;font-size:13px;grid-row:auto}
+.hero{width:calc(100% + 40px);margin:-24px -20px 4px;aspect-ratio:16/8;max-height:38vh;background:var(--cover,url(cover.jpg)) center 30%/cover;position:relative;border-radius:0 0 28px 28px;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,#050507)}
+.sv.wait{align-content:start}
+.sv.wait h2{margin-top:6px}
+.frame{border:0;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 20px 50px rgba(0,0,0,.6),0 0 60px -10px var(--c2,transparent)}
+.frame::before{content:attr(data-n);position:absolute;right:-.06em;bottom:-.2em;font-weight:900;font-stretch:72%;font-size:clamp(80px,30vw,180px);line-height:1;color:rgba(255,255,255,.06);pointer-events:none}
+.dots{display:flex;gap:6px}
+.dots i{width:22px;height:5px;border-radius:9px;background:rgba(255,255,255,.25)}
+.dots i.on{background:#fff}
+.dots i.past{background:rgba(255,255,255,.6)}
+.yn button{min-height:72px;font-size:24px}
+.pick button{background:linear-gradient(135deg,color-mix(in srgb,var(--c) 22%,#111) ,#111 70%);padding:24px 22px}
+.pick button b{font-size:32px;font-stretch:72%}
+.opt{background:rgba(255,255,255,.03)}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}
 </style>
 </head>
@@ -374,15 +416,15 @@ function drawLive(){
  if(role!=='t')return;
  const all=students(),id=SL[T.s].id,L=$('#live'),sf=SL[T.s].f;
  /* side list */
- $('#side').innerHTML=`<h3>Leerlingen (${all.length})</h3>${all.length?'':'<p class="note">Nog niemand binnen. Laat leerlingen de code invullen, of voeg testleerlingen toe.</p>'}`+all.map(s=>{
+ $('#side').innerHTML=`<h3>Leerlingen <small>${all.length} binnen</small></h3>${all.length?'':'<p class="note">Nog niemand binnen. Laat leerlingen de code invullen, of voeg testleerlingen toe.</p>'}`+all.map(s=>{
   const ch=s.c?FILMS[s.c].name:'nog geen keuze';
-  if(sf){const x=fp(s,sf);return `<div class="row"><span class="nm">${esc(s.n)}</span><span class="tag ${x.done?'ok':'bz'}">${x.done?'klaar':x.pct+'%'}</span><span class="ch">${esc(ch)}</span><span></span><div class="bar2"><i class="${x.done?'d':''}" style="width:${x.pct}%"></i></div></div>`}
-  if(id==='vragen'||id==='talk')return `<div class="row"><span class="nm">${esc(s.n)}</span><span class="tag ${s.q?'ok':'bz'}">${s.q?'ingevuld':'bezig'}</span></div>`;
-  return `<div class="row"><span class="nm">${esc(s.n)}</span><span class="tag ok">binnen</span><span class="ch">${s.id.startsWith('bot')?'testleerling':'verbonden'}</span></div>`}).join('');
+  if(sf){const x=fp(s,sf);return `<div class="row">${av(s.n,s.c)}<span class="nm">${esc(s.n)}</span><span class="tag ${x.done?'ok':'bz'}">${x.done?'klaar':x.pct+'%'}</span><span class="ch">${esc(ch)}</span><div class="bar2"><i class="${x.done?'d':''}" style="width:${x.pct}%"></i></div></div>`}
+  if(id==='vragen'||id==='talk')return `<div class="row">${av(s.n,s.c)}<span class="nm">${esc(s.n)}</span><span class="tag ${s.q?'ok':'bz'}">${s.q?'ingevuld':'bezig'}</span></div>`;
+  return `<div class="row">${av(s.n,s.c)}<span class="nm">${esc(s.n)}</span><span class="tag ok">binnen</span><span class="ch">${s.id.startsWith('bot')?'testleerling':'verbonden'}</span></div>`}).join('');
  if(!L)return;
  if(id==='lobby'){L.innerHTML=`<p class="big" style="margin-bottom:1cqw"><b>${all.length}</b> ${all.length===1?'leerling':'leerlingen'} binnen</p><div class="chips">${all.map(s=>`<span>${esc(s.n)}</span>`).join('')}</div>`;return}
  if(sf){const n=all.filter(s=>fp(s,sf).done).length,ok=all.length&&n===all.length;
-  const cards=all.map(s=>{const x=fp(s,sf);return `<div class="card ${x.done?'d':''}"><b>${esc(s.n)}</b><span class="sm">${s.c?esc(FILMS[s.c].name):'kiest personage'} · ${x.done?'klaar':x.pct+'%'}</span><div class="bar2"><i class="${x.done?'d':''}" style="width:${x.pct}%"></i></div></div>`}).join('');
+  const cards=all.map(s=>{const x=fp(s,sf);return `<div class="card ${x.done?'d':''}">${av(s.n,s.c)}<b>${esc(s.n)}</b><span class="sm">${s.c?esc(FILMS[s.c].name):'kiest personage'} · ${x.done?'klaar':x.pct+'%'}</span><div class="bar2"><i class="${x.done?'d':''}" style="width:${x.pct}%"></i></div></div>`}).join('');
   if(id.startsWith('klaar')){L.innerHTML=`<p class="sm">${n} van ${all.length} klaar${ok?' · iedereen is klaar':''}</p>`;return}
   L.innerHTML=`<div style="display:flex;align-items:center;gap:3cqw;flex-wrap:wrap"><div class="count ${ok?'all':''}"><b>${n}/${all.length}</b><span class="big">klaar met kijken</span></div>${ok?'<span class="banner">Iedereen is klaar. Klik op Volgende.</span>':''}</div><div class="grid">${cards}</div>`;return}
  if(id==='vragen'){const n=all.filter(s=>s.q).length;L.innerHTML=`<div class="count ${all.length&&n===all.length?'all':''}"><b>${n}/${all.length}</b><span class="big">ingevuld</span></div>`;return}
@@ -404,6 +446,7 @@ function tickBots(){
  if(ch){LS.set('shz-t',T);drawLive()}
 }
 const r=n=>Math.floor(Math.random()*n);
+const av=(n,c)=>`<span class="av" style="--c:${c?FILMS[c].c:'#8a8a99'}">${esc((n||'?').trim().charAt(0).toUpperCase())}</span>`;
 
 /* ---------- student ---------- */
 function join(code){
@@ -422,10 +465,11 @@ function join(code){
 let tSlide=null,lastKey='';
 function student(){
  leave();role='s';tSlide=null;lastKey='';
- app.innerHTML=`<div class="s"><header class="bar"><img class="logo" src="logo.png" alt="Shitzooi"><span style="font-size:14px"><b>${esc(S.n)}</b> · klas ${esc(S.code)}</span><span class="st" id="st"></span></header><main id="sv"></main></div>`;
- showStatus('wait');drawStudent();
+ app.innerHTML=`<div class="s"><header class="bar"><img class="logo" src="logo.png" alt="Shitzooi"><span class="me" id="me"></span><span class="st" id="st"></span></header><main id="sv"></main></div>`;
+ showStatus('wait');drawMe();drawStudent();
  connect(S.code,p=>{peers=p;const t=peers.filter(x=>x.p.r==='t'&&Number.isInteger(x.p.s)).sort((a,b)=>b.at-a.at)[0];const ns=t?Math.max(0,Math.min(SL.length-1,t.p.s)):null;if(ns!==tSlide){tSlide=ns;drawStudent()}},showStatus).then(c=>{conn=c;pushS()});
 }
+function drawMe(){const e=$('#me');if(e)e.innerHTML=`${av(S.n,S.c)}<span><b>${esc(S.n)}</b> · klas ${esc(S.code)}</span>`}
 function film(f){return S.f[f]||(S.f[f]={i:0,ph:'play',t:Date.now(),a:[]})}
 function pushS(){LS.set('shz-s',S);if(!conn)return;const fa=f=>{const x=S.f[f],n=S.c?FILMS[S.c][f].length:0;return x?[Math.min(x.i,n),n,x.ph==='end'?1:0]:[0,n,0]};conn.set({r:'s',n:S.n,c:S.c||'',f1:fa(1),f2:fa(2),q:S.q})}
 function drawStudent(force){
@@ -433,7 +477,7 @@ function drawStudent(force){
  const key=JSON.stringify([tSlide,S.c,sl&&sl.f?S.f[sl.f]:0,!!S.q]);
  if(key===lastKey&&!force)return;lastKey=key;clearTimeout(timer);
  const V=$('#sv');if(!V)return;
- const wait=(h,p,ic)=>`<div class="sv wait">${ic||'<div class="eye"></div>'}<h2>${h}</h2><p class="big mut">${p}</p></div>`;
+ const wait=(h,p,ic)=>`<div class="sv wait"><div class="hero"></div>${ic||''}<h2>${h}</h2><p class="big mut">${p}</p></div>`;
  if(!sl){V.innerHTML=wait('Je bent binnen, '+esc(S.n),'We wachten tot de docent de les start. Je scherm verandert vanzelf.');return}
  if(sl.st==='wait'){V.innerHTML=wait('Kijk naar het bord','Je hoeft nu niks te doen. Zodra je iets moet doen, verschijnt het hier vanzelf.');return}
  if(sl.st==='board'){V.innerHTML=wait('Kijk mee naar het grote scherm','We kijken de beginscène samen. Daarna verschijnt film 1 hier vanzelf.');return}
@@ -445,15 +489,15 @@ function drawStudent(force){
 }
 function drawFilm(V,f){
  if(!S.c){V.innerHTML=`<div class="sv"><span class="pill">PAK JE OORTJES</span><h2>Wie wil je volgen?</h2><p class="mut">Je kijkt film ${f} op je eigen scherm en maakt zelf de keuzes.</p><div class="pick">${Object.entries(FILMS).map(([k,v])=>`<button data-c="${k}" style="--c:${v.c}"><b>${v.name}</b><span>${v.tag}</span></button>`).join('')}</div></div>`;
-  V.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{S.c=b.dataset.c;film(f).t=Date.now();pushS();drawStudent()});return}
+  V.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{S.c=b.dataset.c;film(f).t=Date.now();pushS();drawMe();drawStudent()});return}
  const F=FILMS[S.c],sc=F[f],x=film(f);
  if(x.ph==='end'){V.innerHTML=`<div class="sv"><div class="done"></div><h2>Klaar met kijken?</h2><p class="big">Doe dan rustig iets voor jezelf, tot de anderen ook klaar zijn.</p><p class="mut">Je docent ziet dat je klaar bent. Straks gaat de les vanzelf verder.</p></div>`;return}
- const cur=sc[x.i],el=Date.now()-x.t,top=`<div class="top"><span>Film ${f} · ${F.name}</span><span>Scène ${x.i+1} van ${sc.length}</span></div>`;
+ const cur=sc[x.i],el=Date.now()-x.t,top=`<div class="top"><span>Film ${f} · ${F.name}</span><span class="dots" aria-label="Scène ${x.i+1} van ${sc.length}">${sc.map((_,k)=>`<i class="${k===x.i?'on':k<x.i?'past':''}"></i>`).join('')}</span></div>`;
  const next=()=>{if(x.ph==='play'){x.ph='ask'}else if(x.ph==='res'){x.i++;x.ph=x.i>=sc.length?'end':'play'}x.t=Date.now();pushS();drawStudent()};
  let body;
- if(x.ph==='play')body=`<div class="frame" style="--g:${F.g}">${top}<p>${esc(cur[0])}</p><div class="pb"><i style="--d:${PLAY}ms;--o:-${Math.min(el,PLAY)}ms"></i></div></div><button id="skip">Sla over (demo)</button>`;
- else if(x.ph==='ask')body=`<div class="frame" style="--g:${F.g}">${top}<p>${esc(cur[0])}</p></div><div class="ask"><h3>${esc(cur[1])}</h3><div class="yn"><button class="pri" data-a="1">Ja</button><button class="cy" data-a="0">Nee</button></div></div>`;
- else body=`<div class="frame" style="--g:${F.g}">${top}<p>${esc(x.a[x.i]?cur[2]:cur[3])}</p><div class="pb"><i style="--d:${RES}ms;--o:-${Math.min(el,RES)}ms"></i></div></div><button id="skip">Verder (demo)</button>`;
+ if(x.ph==='play')body=`<div class="frame" data-n="${F.name}" style="--g:${F.g};--c2:${F.c}">${top}<p>${esc(cur[0])}</p><div class="pb"><i style="--d:${PLAY}ms;--o:-${Math.min(el,PLAY)}ms"></i></div></div><button id="skip">Sla over (demo)</button>`;
+ else if(x.ph==='ask')body=`<div class="frame" data-n="${F.name}" style="--g:${F.g};--c2:${F.c}">${top}<p>${esc(cur[0])}</p></div><div class="ask"><h3>${esc(cur[1])}</h3><div class="yn"><button class="pri" data-a="1">Ja</button><button class="cy" data-a="0">Nee</button></div></div>`;
+ else body=`<div class="frame" data-n="${F.name}" style="--g:${F.g};--c2:${F.c}">${top}<p>${esc(x.a[x.i]?cur[2]:cur[3])}</p><div class="pb"><i style="--d:${RES}ms;--o:-${Math.min(el,RES)}ms"></i></div></div><button id="skip">Verder (demo)</button>`;
  V.innerHTML=`<div class="sv"><div class="film">${body}<p class="note">Voorbeeldscène. Hier speelt straks de echte interactieve film.</p></div></div>`;
  V.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{x.a[x.i]=b.dataset.a==='1'?1:0;x.ph='res';x.t=Date.now();pushS();drawStudent()});
  const sk=$('#skip');if(sk)sk.onclick=next;
